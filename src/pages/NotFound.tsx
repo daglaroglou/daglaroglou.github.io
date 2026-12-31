@@ -1,74 +1,48 @@
-import { useLocation, Link } from "react-router-dom";
+import Headline from "@/components/Headline";
 import { useEffect } from "react";
-import { Home, AlertCircle, BookOpen, LayoutGrid } from "lucide-react";
-import ParticlesBackground from "@/components/ParticlesBackground";
+import { Link, useLocation } from "react-router-dom";
+import GlyphDisc from "@/components/GlyphDisc";
+import type { Draw } from "@/glyph/screen";
+
+/** 404, and a face that blinks. */
+const drawLost: Draw = (s, t) => {
+  s.bitmapDigits("404", 6, 4);
+  const blink = t % 3.4 > 3.2;
+  for (const x of [7, 16]) {
+    if (blink) s.bitmap(["##"], x, 15);
+    else s.bitmap(["##", "##"], x, 14);
+  }
+  s.bitmap(["..####..", ".#....#.", "#......#"], 8, 18);
+};
 
 const NotFound = () => {
-  const location = useLocation();
+  const { pathname } = useLocation();
 
   useEffect(() => {
-    console.error("404 Error: User attempted to access non-existent route:", location.pathname);
-  }, [location.pathname]);
+    console.error("404 Error: User attempted to access non-existent route:", pathname);
+  }, [pathname]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-4 relative overflow-hidden">
-      <ParticlesBackground />
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/50 to-background pointer-events-none" />
-
-      <main className="max-w-2xl w-full relative z-10 animate-fade-in">
-        <div className="glass-card p-10 sm:p-12 rounded-2xl text-center space-y-6 hover-lift">
-          <div className="flex justify-center">
-            <div className="glass-card p-6 rounded-full inline-block" aria-hidden>
-              <AlertCircle className="w-16 h-16 text-primary" />
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <p className="text-sm font-medium text-muted-foreground uppercase tracking-widest">
-              Error
-            </p>
-            <h1 className="text-8xl md:text-9xl font-bold glow-text leading-none">404</h1>
-            <h2 className="text-2xl md:text-3xl font-semibold">Page not found</h2>
-            <p className="text-muted-foreground text-lg max-w-md mx-auto">
-              That URL does not match any page here. You can go home or open one of the sections
-              below.
-            </p>
-          </div>
-
-          <div className="glass-card px-4 py-2 rounded-lg inline-block max-w-full overflow-hidden">
-            <p className="text-sm text-muted-foreground font-mono truncate" title={location.pathname}>
-              {location.pathname}
-            </p>
-          </div>
-
-          <nav
-            aria-label="Site pages"
-            className="flex flex-wrap items-center justify-center gap-3 pt-2"
-          >
-            <Link
-              to="/"
-              className="glass-card px-5 py-3 rounded-full hover-lift transition-all inline-flex items-center gap-2 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-            >
-              <Home className="w-4 h-4 shrink-0" aria-hidden />
-              Home
-            </Link>
-            <Link
-              to="/blog"
-              className="glass-card px-5 py-3 rounded-full hover-lift transition-all inline-flex items-center gap-2 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-            >
-              <BookOpen className="w-4 h-4 shrink-0" aria-hidden />
-              Blog
-            </Link>
-            <Link
-              to="/portfolio"
-              className="glass-card px-5 py-3 rounded-full hover-lift transition-all inline-flex items-center gap-2 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-            >
-              <LayoutGrid className="w-4 h-4 shrink-0" aria-hidden />
-              Portfolio
-            </Link>
-          </nav>
+    <div className="shell grid min-h-[88svh] items-center gap-x-[6vw] gap-y-12 pb-16 pt-32 md:grid-cols-[2fr_3fr]">
+      <GlyphDisc draw={drawLost} className="max-w-64 md:max-w-none" label="404" />
+      <div>
+        <Headline as="h1" className="slab-xl">Nothing here</Headline>
+        <p className="mt-6 max-w-[42ch] text-lg text-muted-foreground">
+          There is no page at <span className="break-all text-foreground">{pathname}</span>. The link may be old, or
+          mistyped.
+        </p>
+        <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
+          <Link to="/" className="btn btn-solid">
+            Go home
+          </Link>
+          <Link to="/portfolio" className="link">
+            Portfolio
+          </Link>
+          <Link to="/blog" className="link">
+            Blog
+          </Link>
         </div>
-      </main>
+      </div>
     </div>
   );
 };

@@ -1,105 +1,59 @@
-import { useParams, Link, Navigate } from "react-router-dom";
-import { useEffect } from "react";
-import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Calendar } from "lucide-react";
+import Headline from "@/components/Headline";
+import { useEffect, useRef } from "react";
 import ReactMarkdown from "react-markdown";
+import { Link, Navigate, useParams } from "react-router-dom";
 import remarkGfm from "remark-gfm";
-import type { Components } from "react-markdown";
+import { PostDate } from "@/components/home/Journal";
 import blogPosts from "@/data/blog-posts.json";
-import ParticlesBackground from "@/components/ParticlesBackground";
+
+/** The recording light travels down the margin as you read. */
+const ReadingLight = () => {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const update = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      if (ref.current) ref.current.style.top = `${max > 0 ? (window.scrollY / max) * 100 : 0}%`;
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
+  return (
+    <div aria-hidden className="fixed bottom-10 left-[2.2vw] top-28 hidden w-3 lg:block">
+      <span className="absolute inset-y-0 left-1/2 w-px bg-foreground/25" />
+      <span ref={ref} className="absolute left-0 size-3 -translate-y-1/2 bg-[hsl(var(--signal))]" />
+    </div>
+  );
+};
 
 const BlogPost = () => {
   const { id } = useParams();
   const post = blogPosts.find((p) => p.id === id);
-
-  // Scroll to top when component mounts or when post changes
-  useEffect(() => {
-    window.scrollTo({
-      top: 0,
-      left: 0,
-      behavior: 'smooth'
-    });
-  }, [id]);
-
-  if (!post) {
-    return <Navigate to="/blog" replace />;
-  }
-
-  const markdownComponents: Components = {
-    h1: ({ node, ...props }) => <h1 className="text-3xl font-bold mt-8 mb-4" {...props} />,
-    h2: ({ node, ...props }) => <h2 className="text-2xl font-bold mt-6 mb-3" {...props} />,
-    h3: ({ node, ...props }) => <h3 className="text-xl font-bold mt-4 mb-2" {...props} />,
-    p: ({ node, ...props }) => <p className="text-foreground/90 leading-relaxed mb-4" {...props} />,
-    a: ({ node, ...props }) => <a className="text-primary underline hover:text-primary/80 transition-colors" {...props} />,
-    code: ({ node, className, children, ...props }) => {
-      const isInline = !className;
-      return isInline ? (
-        <code className="bg-muted px-1.5 py-0.5 rounded text-sm" {...props}>
-          {children}
-        </code>
-      ) : (
-        <code className="block bg-muted p-4 rounded-lg overflow-x-auto my-4" {...props}>
-          {children}
-        </code>
-      );
-    },
-    ul: ({ node, ...props }) => <ul className="list-disc list-inside mb-4 space-y-2" {...props} />,
-    ol: ({ node, ...props }) => <ol className="list-decimal list-inside mb-4 space-y-2" {...props} />,
-    blockquote: ({ node, ...props }) => <blockquote className="border-l-4 border-border pl-4 italic my-4" {...props} />,
-    img: ({ node, ...props }) => <img className="rounded-lg my-4" {...props} />,
-  };
+  if (!post) return <Navigate to="/blog" replace />;
 
   return (
-    <div className="min-h-screen bg-background py-12 px-4 relative">
-      <ParticlesBackground />
-      <article className="max-w-3xl mx-auto relative z-10">
-        <Link 
-          to="/blog" 
-          className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-8"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Back to blog
-        </Link>
-
+    <article className="shell pb-24 pt-32 md:pb-36 md:pt-44">
+      <ReadingLight />
+      <div className="mx-auto max-w-[62rem]">
+        <Headline as="h1" className="slab-xl">{post.title}</Headline>
+        <p className="mt-6 text-lg">
+          <PostDate date={post.date} />
+        </p>
         {post.image && (
-          <img 
-            src={post.image} 
-            alt={post.title}
-            className="w-full h-64 md:h-96 object-cover rounded-xl mb-8"
-          />
+          <div className="chassis mt-10">
+            <img src={post.image} alt="" className="aspect-[2/1] w-full object-cover" />
+          </div>
         )}
-
-        <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
-          <Calendar className="w-4 h-4" />
-          <time>{new Date(post.date).toLocaleDateString('en-US', { 
-            year: 'numeric', 
-            month: 'long', 
-            day: 'numeric' 
-          })}</time>
+        <div className="article mt-12 md:mt-16 lg:ml-[calc(33.333%-4rem)]">
+          <ReactMarkdown remarkPlugins={[remarkGfm]}>{post.content}</ReactMarkdown>
         </div>
-
-        <h1 className="text-4xl md:text-5xl font-bold mb-6 glow-text">
-          {post.title}
-        </h1>
-
-        <div className="flex flex-wrap gap-2 mb-8">
-          {post.tags.map((tag) => (
-            <Badge key={tag} variant="secondary">
-              {tag}
-            </Badge>
-          ))}
+        <div className="mt-16 lg:ml-[calc(33.333%-4rem)]">
+          <Link to="/blog" className="btn btn-solid">
+            All posts
+          </Link>
         </div>
-
-        <div className="prose prose-invert prose-neutral max-w-none">
-          <ReactMarkdown 
-            remarkPlugins={[remarkGfm]}
-            components={markdownComponents}
-          >
-            {post.content}
-          </ReactMarkdown>
-        </div>
-      </article>
-    </div>
+      </div>
+    </article>
   );
 };
 

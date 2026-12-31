@@ -11,7 +11,7 @@
   {
     "id": "siggos",
     "title": "Siggos Suites",
-    "description": "Website for a rentable suites in Agios Nikolaos, Halkidiki, Greece. Features a presentation of the suites and a contact form.",
+    "description": "Website for rentable suites in Agios Nikolaos, Halkidiki, Greece. Features a presentation of the suites and a contact form.",
     "url": "https://siggos-suites.gr",
     "image": null,
     "tags": ["Suites", "React", "TypeScript", "Vue"],

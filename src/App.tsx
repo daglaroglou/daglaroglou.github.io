@@ -1,37 +1,22 @@
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import SiteLayout from "@/components/SiteLayout";
 import { ThemeProvider } from "next-themes";
-import { useLayoutEffect } from "react";
-import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
-import Index from "./pages/Index";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import SiteLayout from "@/components/SiteLayout";
+import { Toaster as Sonner } from "@/components/ui/sonner";
+import { Toaster } from "@/components/ui/toaster";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
-import Portfolio from "./pages/Portfolio";
+import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
-import CustomCursor from "./components/CustomCursor";
-import FirstVisitSplash from "./components/FirstVisitSplash";
+import Portfolio from "./pages/Portfolio";
 
 const queryClient = new QueryClient();
-
-function DocumentReducedMotion() {
-  const reduced = usePrefersReducedMotion();
-  useLayoutEffect(() => {
-    document.documentElement.toggleAttribute("data-reduced-motion", reduced);
-  }, [reduced]);
-  return null;
-}
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
       <TooltipProvider>
-        <DocumentReducedMotion />
-        <FirstVisitSplash />
-        <CustomCursor />
         <Toaster />
         <Sonner />
         <BrowserRouter>

@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
-import { GitCommitHorizontal } from "lucide-react";
-import { GitHubMark } from "@/components/icons/GitHubMark";
+import LedWall from "@/components/LedWall";
+import { athensTime, useNow } from "@/live/clock";
+import { useResource } from "@/live/resource";
+import { describeWeather, weather } from "@/live/weather";
 
 const { commitShort, commitFull, builtAt, repository } = __BUILD_INFO__;
 
@@ -11,15 +13,15 @@ const commitUrl =
 const builtDate = new Date(builtAt);
 const builtDisplay = Number.isNaN(builtDate.getTime())
   ? builtAt
-  : builtDate.toLocaleString(undefined, {
-      dateStyle: "medium",
-      timeStyle: "short",
-    });
+  : builtDate.toLocaleDateString(undefined, { dateStyle: "medium" });
 
 type BuildStatus = "unknown" | "running";
 
 const SiteFooter = () => {
   const [buildStatus, setBuildStatus] = useState<BuildStatus>("unknown");
+
+  const { h, m } = athensTime(useNow());
+  const outside = useResource(weather).data;
 
   useEffect(() => {
     if (!commitFull || commitFull.length < 7) {
@@ -70,94 +72,39 @@ const SiteFooter = () => {
   }, []);
 
   return (
-    <footer
-      className="relative z-10 border-t border-border/40 bg-background/80 backdrop-blur-sm mt-auto"
-      role="contentinfo"
-    >
-      <div className="max-w-6xl mx-auto px-4 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-muted-foreground">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="inline-flex items-center gap-1.5">
-            <GitCommitHorizontal className="w-3.5 h-3.5 shrink-0 opacity-70" aria-hidden />
-            {commitUrl ? (
-              <a
-                href={commitUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-mono tabular-nums hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-sm"
-              >
-                {commitShort}
-              </a>
-            ) : (
-              <span className="font-mono tabular-nums">{commitShort}</span>
-            )}
-          </span>
-          <span aria-hidden className="text-border">
-            ·
-          </span>
-          <span>Built {builtDisplay}</span>
-          {buildStatus === "running" && (
-            <>
-              <span aria-hidden className="text-border">
-                ·
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <svg
-                  viewBox="0 0 16 16"
-                  width="14"
-                  height="14"
-                  className="shrink-0"
-                  aria-hidden
-                >
-                  <circle cx="8" cy="8" r="3.5" fill="#dbab09" />
-                  <circle
-                    cx="8"
-                    cy="8"
-                    r="6.5"
-                    fill="none"
-                    stroke="#9e6a03"
-                    strokeWidth="1.5"
-                  />
-                  <circle
-                    cx="8"
-                    cy="8"
-                    r="6.5"
-                    fill="none"
-                    stroke="#dbab09"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeDasharray="10.2 30.6"
-                  >
-                    <animateTransform
-                      attributeName="transform"
-                      type="rotate"
-                      from="0 8 8"
-                      to="360 8 8"
-                      dur="1s"
-                      repeatCount="indefinite"
-                    />
-                  </circle>
-                </svg>
-                <span>Building...</span>
-              </span>
-            </>
-          )}
+    <footer className="matrix mt-auto">
+      <LedWall />
+      <div className="shell pb-10 pt-10 md:pt-12">
+        {/* The caption to the view above */}
+        <div className="flex flex-wrap items-center justify-between gap-x-16 gap-y-6">
+          <p className="dots flex gap-[0.45em] text-[clamp(4rem,9vw,8.5rem)] leading-[0.8] tracking-[-0.04em]">
+            <time>
+              {h}:{m}
+            </time>
+            {outside && <span>{Math.round(outside.temperature)}°</span>}
+          </p>
+          <p className="slab slab-md max-w-[27ch] text-balance">
+            {outside ? describeWeather(outside) : "The Thessaloniki waterfront, as it is right now."}
+          </p>
         </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <a
-            href={repoUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-sm"
-          >
-            <GitHubMark className="w-3.5 h-3.5 shrink-0 opacity-90" />
-            Source
-          </a>
-          <span className="hidden sm:inline text-border" aria-hidden>
-            ·
-          </span>
-          <span className="font-mono text-[10px] sm:text-xs truncate max-w-[min(100%,16rem)] sm:max-w-none">
-            {repository}
-          </span>
+        <div className="mt-12 flex flex-wrap justify-between gap-x-12 gap-y-3 text-[0.95rem] text-muted-foreground md:mt-16">
+          <p>Designed after the Nothing Phone (3). A fan tribute, not affiliated with Nothing.</p>
+          <p className="flex flex-wrap gap-x-6 gap-y-1">
+            {buildStatus === "running" && (
+              <span className="inline-flex items-center gap-2 text-foreground">
+                <span className="rec rec-live" aria-hidden />
+                New version deploying
+              </span>
+            )}
+            {outside && (
+              <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" className="link">
+                Weather by Open-Meteo
+              </a>
+            )}
+            <a href={commitUrl ?? repoUrl} target="_blank" rel="noopener noreferrer" className="link" title={`Version ${commitShort}`}>
+              Updated {builtDisplay}
+            </a>
+          </p>
         </div>
       </div>
     </footer>

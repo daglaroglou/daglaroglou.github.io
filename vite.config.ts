@@ -37,6 +37,8 @@ export default defineConfig(() => ({
   server: {
     host: "::",
     port: 8080,
+    // A leading dot allows every subdomain
+    allowedHosts: [".ngrok-free.app"],
   },
   plugins: [tailwindcss(), react()],
   define: {

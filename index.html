@@ -3,14 +3,6 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <script>
-      try {
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          document.documentElement.setAttribute("data-reduced-motion", "");
-        }
-      } catch (e) {}
-    </script>
-    
     <!-- Primary Meta Tags -->
     <title>daglaroglou - Software Developer & Creative</title>
     <meta name="title" content="daglaroglou - Software Developer & Creative" />
@@ -22,7 +14,8 @@
     <link rel="canonical" href="https://dag.is-a.dev/" />
     
     <!-- Theme Color -->
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#e6e6e5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#17161a" media="(prefers-color-scheme: dark)" />
     
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
@@ -46,14 +39,26 @@
     <meta name="twitter:image" content="https://dag.is-a.dev/image.webp" />
     <meta name="twitter:image:alt" content="daglaroglou portfolio preview" />
     
+    <!-- Opening shot: only the first home visit of a session, see src/lib/opening.ts -->
+    <script>
+      try {
+        if (
+          location.pathname === "/" && !location.hash && !sessionStorage.redirect && !sessionStorage.opened &&
+          matchMedia("(prefers-reduced-motion: no-preference)").matches
+        ) {
+          sessionStorage.opened = "1";
+          document.documentElement.classList.add("opening");
+        }
+      } catch (e) {}
+    </script>
+    <style>
+      .opening::before { content: ""; position: fixed; inset: 0; z-index: 60; background: #131214; transition: opacity 0.2s; }
+      .opening-live::before { opacity: 0; }
+    </style>
+
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="https://avatars.githubusercontent.com/u/70488503?v=4" />
     <link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/70488503?v=4" />
-    
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 
   <body>

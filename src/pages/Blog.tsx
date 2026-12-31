@@ -1,71 +1,41 @@
+import Headline from "@/components/Headline";
 import { Link } from "react-router-dom";
-import { useEffect } from "react";
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Calendar } from "lucide-react";
-import ParticlesBackground from "@/components/ParticlesBackground";
-
-// Import blog posts (in a real app, this would come from an API or file system)
+import { Chassis, Panel, type Tone } from "@/components/Chassis";
+import { PostDate } from "@/components/home/Journal";
 import blogPosts from "@/data/blog-posts.json";
 
-const Blog = () => {
-  // Scroll to top when component mounts
-  useEffect(() => {
-    window.scrollTo({
-      top: 0,
-      left: 0,
-      behavior: 'smooth'
-    });
-  }, []);
-
-  return (
-    <div className="min-h-screen bg-background py-12 px-4 relative">
-      <ParticlesBackground />
-      <div className="max-w-4xl mx-auto relative z-10">
-        <h1 className="text-4xl md:text-5xl font-bold mb-4 glow-text">Blog</h1>
-        <p className="text-muted-foreground mb-12">
-          Thoughts, tutorials, and experiences from my journey
-        </p>
-
-        <div className="space-y-6">
-          {blogPosts.map((post) => (
-            <Link key={post.id} to={`/blog/${post.id}`}>
-              <Card className="glass-card hover-lift p-6 transition-all duration-300">
-                {post.image && (
-                  <img 
-                    src={post.image} 
-                    alt={post.title}
-                    className="w-full h-48 object-cover rounded-lg mb-4"
-                  />
-                )}
-                <div className="flex items-center gap-2 text-sm text-muted-foreground mb-3">
-                  <Calendar className="w-4 h-4" />
-                  <time>{new Date(post.date).toLocaleDateString('en-US', { 
-                    year: 'numeric', 
-                    month: 'long', 
-                    day: 'numeric' 
-                  })}</time>
-                </div>
-                <h2 className="text-2xl font-bold mb-3 text-foreground group-hover:text-primary transition-colors">
+const Blog = () => (
+  <div className="shell pb-24 pt-32 md:pb-36 md:pt-44">
+    <Headline as="h1" className="slab-2xl">Writing</Headline>
+    <p className="mt-5 max-w-[48ch] text-lg text-muted-foreground">Notes on things I have built and what I learned doing it.</p>
+    <div className="mt-12 md:mt-16">
+      <Chassis>
+        {blogPosts.map((post, i) => (
+          <Panel
+            key={post.id}
+            as="article"
+            tone={([4, 2, 3, 6] as Tone[])[i % 4]}
+            className="group !p-0 md:col-span-3"
+          >
+            <Link to={`/blog/${post.id}`} className="grid -outline-offset-4 md:grid-cols-3">
+              <div className="flex flex-col p-[clamp(1.25rem,2.2vw,2.25rem)] max-md:order-2 md:col-span-2">
+                <h2 className="slab slab-lg max-w-[20ch] decoration-1 underline-offset-[0.15em] group-hover:underline">
                   {post.title}
                 </h2>
-                <p className="text-muted-foreground mb-4 line-clamp-2">
-                  {post.excerpt}
+                <p className="mb-8 mt-4 max-w-[56ch] text-lg text-muted-foreground">{post.excerpt}</p>
+                <p className="mt-auto">
+                  <PostDate date={post.date} />
                 </p>
-                <div className="flex flex-wrap gap-2">
-                  {post.tags.map((tag) => (
-                    <Badge key={tag} variant="secondary" className="text-xs">
-                      {tag}
-                    </Badge>
-                  ))}
-                </div>
-              </Card>
+              </div>
+              {post.image && (
+                <img src={post.image} alt="" className="size-full max-h-72 object-cover object-left md:max-h-none md:min-h-64" />
+              )}
             </Link>
-          ))}
-        </div>
-      </div>
+          </Panel>
+        ))}
+      </Chassis>
     </div>
-  );
-};
+  </div>
+);
 
 export default Blog;
